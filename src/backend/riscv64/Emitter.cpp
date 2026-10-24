@@ -12,8 +12,9 @@ constexpr std::array<std::string, NUM_CODES> codeNames = {
     "sw",   "sd",   "beqz", "bnez", "ret", "j",   "call","ecall",
     "nop",};
 
-Emitter::Emitter(mModule *module, std::ostream &os) :
+Emitter::Emitter(mModule *module, bool emitStart, std::ostream &os) :
     module(module),
+    emitStart(emitStart),
     os(os) {}
 
 unsigned Emitter::getId(mBlock *block) {
@@ -29,8 +30,16 @@ std::string Emitter::getInstStr(const Code &opcode) {
     return codeNames[static_cast<unsigned>(opcode)];
 }
 
+void Emitter::emitStartFunc() {
+    os << ".globl _start\n";
+    os << "_start:\n";
+    os << "\tcall main\n\n";
+}
+
 void Emitter::emit() {
     os << ".text\n";
+
+    if (emitStart) emitStartFunc();
 
     for (auto &func : module->getFuncs())
         emitFunc(func.get());

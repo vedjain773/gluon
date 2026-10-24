@@ -71,7 +71,7 @@ Also check out [Quark](https://github.com/vedjain773/quark)!
 - Break and Continue statements
 - Blocks and nested scopes (variable shadowing)
 - Comparison and arithmetic operators
-- Function calls
+- Function calls and recursion
 
 ## Example
 
@@ -90,34 +90,7 @@ int main() {
 }
 ```
 
-**Unoptimized IR** (`./gluon example.c --print-ir`)
-
-```
-;Module: test.c
-
-define @main () -> int
-entry: []
-  y.0 = alloca int
-  x.0 = alloca int
-  store int 4 -> int* x.0
-  x.1 = load int <- int* x.0
-  add.0 = add int x.1, int 1
-  store int add.0 -> int* y.0
-  y.1 = load int <- int* y.0
-  compEE.0 = eq int y.1, int 5
-  ifcond.0 = neq int compEE.0, int 0
-  br int ifcond.0, if.then, if.else
-
-if.then: [entry]
-  ret int 10
-
-if.else: [entry]
-  ret int 20
-
-if.after: []
-```
-
-**Optimized IR** (`./gluon example.c --print-ir --optimize`)
+Optimized IR (./gluon example.c --print-ir --optimize)
 
 ```
 ;Module: test.c
@@ -130,7 +103,8 @@ if.then: [entry]
   ret int 10
 ```
 
-**Emitted Assembly [From Optimized IR]**
+Emitted Assembly [From Optimized IR]
+
 ```
 .text
 .globl main
@@ -152,3 +126,27 @@ main:
   addi sp, sp, 16
   ret 
 ```
+
+## Built-in Functions
+
+Gluon provides a small set of built-in functions for basic I/O and program termination. These functions are compiler-provided and do not require linking against the C standard library.
+
+| Function | Description |
+|---|---|
+| `__builtin_write(fd, buffer, length)` | Writes `length` bytes from `buffer` to the file descriptor `fd`. |
+| `__builtin_exit(status)` | Terminates the program with the specified exit status. |
+
+### Example
+
+```c
+int main() {
+    char arr[13] = "Hello World!\n";
+    
+    __builtin_write(1, &arr[0], 13);
+    __builtin_exit(0);
+
+    return 0;
+}
+```
+
+In this example, file descriptor `1` represents standard output, and the program terminates with exit status `0`.

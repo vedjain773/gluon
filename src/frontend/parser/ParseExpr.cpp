@@ -26,12 +26,24 @@ std::unique_ptr<Expression> Parser::ParseStringLit() {
     int tcol = peekCurr().column;
     std::string lexeme = peekCurr().lexeme;
 
+    auto getEscSeq = [](char ch) {
+        switch(ch) {
+            case 'n': return '\n';
+            case 't': return '\t';
+            case '0': return '\0';
+            default: return '\0';
+        }
+    };
+
     auto Result = std::make_unique<InitList>(tline, tcol);
 
     for (size_t i = 1; i < lexeme.size(); i++) {
-        if (lexeme[i] == '"') break;
+        char curr = lexeme[i];
 
-        auto charExpr = std::make_unique<CharExpr>(lexeme[i], tline, tcol + i);
+        if (curr == '"') break;
+        if (curr == '\\') curr = getEscSeq(lexeme[++i]);
+
+        auto charExpr = std::make_unique<CharExpr>(curr, tline, tcol + i);
         Result->addExpr(std::move(charExpr));
     }
 

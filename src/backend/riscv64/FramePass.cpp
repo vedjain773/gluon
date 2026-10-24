@@ -83,6 +83,8 @@ void FramePass::expand(mFunc *mfunc) {
 
 void FramePass::run() {
     for (auto &func : mmod->getFuncs()) {
+        if (!func->getNeedsFrame()) continue;
+
         calcOffsets(func.get());
         expand(func.get());
 

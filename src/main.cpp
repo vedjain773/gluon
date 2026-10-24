@@ -27,6 +27,7 @@ struct CIConfig {
     bool printTokens = false;
     bool printIR = false;
     bool printMIR = false;
+    bool start = false;
     bool nc = false;
 };
 
@@ -57,6 +58,7 @@ int main(int argc, char **argv) {
         else if (arg == "--optimize") config.optimize = true;
         else if (arg == "--print-mir") config.printMIR = true;
         else if (arg == "--no-compile") config.nc = true;
+        else if (arg == "--start") config.start = true;
         else if (arg == "-o") {
             if (++i >= argc) {
                 std::cerr << "error: -o requires an argument\n";
@@ -146,7 +148,7 @@ int main(int argc, char **argv) {
     if (config.printMIR) lp.print(std::cout);
  
     std::ofstream outfile(destname);
-    RISCV::Emitter emitter(bdMod, outfile);
+    RISCV::Emitter emitter(bdMod, config.start, outfile);
     emitter.emit();
 
     return 0;

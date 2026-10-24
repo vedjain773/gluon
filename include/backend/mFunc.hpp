@@ -24,9 +24,10 @@ class mFunc {
 
     std::unordered_map<VirtReg *, unsigned> spills;
 
+    bool needsFrame = true;
     int stackArgs = 0;
     int frameSize = 16;
-
+    
   public:
     mFunc(Func &func, mModule *parent);
     mFunc(const std::string &funcName, mModule *parent);
@@ -42,6 +43,9 @@ class mFunc {
     unsigned getSpillId(VirtReg *vreg);
     void addSpill(VirtReg *vreg);
 
+    void setNeedsFrame(bool needsFrame);
+    bool getNeedsFrame();
+    
     void setFrameSize(unsigned size);
     void addCalleeSavedReg(Reg reg);
     unsigned getCSRsize();

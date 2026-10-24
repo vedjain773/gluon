@@ -596,12 +596,18 @@ void LowerPass::emitPhi(mOperand *inst, std::vector<std::pair<mOperand*, mBlock*
 }
 
 void LowerPass::emitRet() {
-    mBlock *epiBlock = getEpilogue();
-    epiBlock->remRet();
+    mBlock *endBlock = nullptr;
+
+    if (!currFunc->getNeedsFrame()) {
+        endBlock = currBlock;
+    } else {
+        endBlock = getEpilogue();
+        endBlock->remRet();
+    }
 
     std::vector<mOperand *> retOpers = {};
-    auto inst = std::make_unique<mInst>(Code::RET, epiBlock, retOpers);
-    epiBlock->appendInst(std::move(inst));
+    auto inst = std::make_unique<mInst>(Code::RET, endBlock, retOpers);
+    endBlock->appendInst(std::move(inst)); 
 }
 
 mOperand *LowerPass::genOpInst(const Code &code, std::initializer_list<mOperand *> opers,
@@ -652,13 +658,18 @@ mFunc *LowerPass::genSys(int num) {
     }
 
     auto func = std::make_unique<mFunc>(funcName, mmod);
+    func->setNeedsFrame(false);
     mFunc *funcRaw = func.get();
+    
     builtIns.insert({num, funcRaw});
 
     auto block = std::make_unique<mBlock>("entry", funcRaw);
     
-    mBlock *curr = currBlock;
+    mBlock *currblock = currBlock;
+    mFunc *currfunc = currFunc;
+    
     currBlock = block.get();
+    currFunc = funcRaw;
 
     emit(Code::LI, {getPhyReg(Reg::A7), Immediate::Create(num, intType)});
     emit(Code::ECALL, {});
@@ -667,7 +678,9 @@ mFunc *LowerPass::genSys(int num) {
     func->appendBlock(std::move(block));
     mmod->appendFunc(std::move(func));
 
-    currBlock = curr;
+    currFunc = currfunc;
+    currBlock = currblock;
+
     return funcRaw;
 }
 

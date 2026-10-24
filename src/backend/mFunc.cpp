@@ -54,6 +54,14 @@ void mFunc::addSpill(VirtReg *virtreg) {
     spills.insert({virtreg, id});
 }
 
+void mFunc::setNeedsFrame(bool value) {
+    needsFrame = value;
+} 
+
+bool mFunc::getNeedsFrame() {
+    return needsFrame;
+}
+
 void mFunc::setFrameSize(unsigned size) {
     frameSize = size;
 }
