@@ -73,11 +73,22 @@ class Visitor {
     virtual void visitFuncDef(FuncDef &funcdef) = 0;
 
     virtual void visitProgram(Program &program) = 0;
-
-    int depth = 0;
 };
 
 class PrintVisitor : public Visitor {
+  private: 
+    std::string prefix;
+
+    template <typename Node>
+    void child(Node &node, bool last) {
+        std::cout << prefix << (last ? "└── " : "├── ");
+
+        const size_t oldSize = prefix.size();
+        prefix += last ? "    " : "│   ";
+        node.accept(*this);
+        prefix.resize(oldSize); 
+    }
+    
   public:
     void visitIntExpr(IntExpr &intexpr);
     void visitCharExpr(CharExpr &charexpr);
@@ -109,8 +120,6 @@ class PrintVisitor : public Visitor {
     void visitFuncDef(FuncDef &funcdef);
 
     void visitProgram(Program &program);
-
-    std::string getIndent();
 };
 
 class SemanticVisitor : public Visitor {
