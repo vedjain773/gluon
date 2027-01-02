@@ -63,7 +63,6 @@ class IntExpr : public Expression {
 
     IntExpr(int value, int tline, int tcol);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis); 
 };
 
@@ -73,7 +72,6 @@ class CharExpr : public Expression {
 
     CharExpr(char charac, int tline, int tcol);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis); 
 };
 
@@ -84,7 +82,6 @@ class InitList : public Expression {
     InitList(int tline, int tcol);
     void addExpr(std::unique_ptr<Expression> expr);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis);
 };
 
@@ -95,7 +92,6 @@ class VarExpr : public Expression {
     VarExpr(std::string name, int tline, int tcol);
     void accept(Visitor &visitor);
     bool isLValue();
-
     Value *codegen(CodegenVis &cdgvis);
     Value *emitPtr(CodegenVis &cdgvis);
 };
@@ -107,7 +103,6 @@ class DerefExpr : public Expression {
     DerefExpr(std::unique_ptr<Expression> expression, int tline, int tcol);
     void accept(Visitor &visitor);
     bool isLValue();
-
     Value *codegen(CodegenVis &cdgvis);
     Value *emitPtr(CodegenVis &cdgvis);
 };
@@ -118,7 +113,6 @@ class AddressExpr : public Expression {
 
     AddressExpr(std::unique_ptr<Expression> expression, int tline, int tcol);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis); 
 };
 
@@ -130,7 +124,6 @@ class SizeOfExpr : public Expression {
     SizeOfExpr(std::unique_ptr<Expression> expression, int tline, int tcol);
     SizeOfExpr(TypeKind *typek, int tline, int tcol);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis); 
 };
 
@@ -140,10 +133,8 @@ class CastExpr : public Expression {
     TypeKind *to;
     std::unique_ptr<Expression> expr;
 
-    CastExpr(std::unique_ptr<Expression> expression, TypeKind *from_tk,
-             TypeKind *to_tk);
+    CastExpr(std::unique_ptr<Expression> expression, TypeKind *from_tk, TypeKind *to_tk);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis); 
 };
 
@@ -152,10 +143,8 @@ class UnaryExpr : public Expression {
     Operators Op;
     std::unique_ptr<Expression> Operand;
 
-    UnaryExpr(Operators op, std::unique_ptr<Expression> operand, int tline,
-              int tcol);
+    UnaryExpr(Operators op, std::unique_ptr<Expression> operand, int tline, int tcol);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis);
 };
 
@@ -168,9 +157,7 @@ class BinaryExpr : public Expression {
     BinaryExpr(Operators op, std::unique_ptr<Expression> lhs,
                std::unique_ptr<Expression> rhs, int tline, int tcol);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis &cdgvis);
-    Value *emitPtr(CodegenVis &cdgvis);
 };
 
 class AssignExpr : public Expression {
@@ -181,14 +168,12 @@ class AssignExpr : public Expression {
     AssignExpr(std::unique_ptr<Expression> lhs, std::unique_ptr<Expression> rhs,
                int tline, int tcol);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis& cdgvis);
 };
 
 class EmptyExpr : public Expression {
   public:
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis& cdgvis);
 };
 
@@ -201,7 +186,6 @@ class CallExpr : public Expression {
     CallExpr(std::string callee_name, int tline, int tcol, bool isBuiltIn = false);
     void add(std::unique_ptr<Expression> arg);
     void accept(Visitor &visitor);
-
     Value *codegen(CodegenVis& cdgvis);
 };
 

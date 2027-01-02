@@ -304,12 +304,14 @@ void SemanticVisitor::handlePointerArithmetic(BinaryExpr &binexpr) {
     bool isLPointerOrArray = isPointerType(lExpr->infType) || isArrayType(lExpr->infType);
     bool isRPointerOrArray = isPointerType(rExpr->infType) || isArrayType(rExpr->infType);
 
-    if (isLPointerOrArray && isRPointerOrArray) {
-        return reportError(*lExpr, "Pointer-Pointer operations are not supported");
+    if (isRPointerOrArray) {
+        std::swap(binexpr.LHS, binexpr.RHS);
+        lExpr = (binexpr.LHS).get();
+        rExpr = (binexpr.RHS).get();
     }
 
-    if (isRPointerOrArray) {
-        return reportError(*rExpr, "Pointers must be left operands");
+    if (isLPointerOrArray && isRPointerOrArray) {
+        return reportError(*lExpr, "Pointer-Pointer operations are not supported");
     }
 
     binexpr.infType = lExpr->infType;

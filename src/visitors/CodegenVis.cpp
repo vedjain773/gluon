@@ -79,9 +79,7 @@ Value *CodegenVis::handlePtrArith(const OpConfig &opconfig) {
     auto &[left, right, op, type] = opconfig;
 
     Value *rightN = right;
-    if (op == Operators::MINUS) {
-        rightN = Bldr->createNeg(right, "neg");
-    }
+    if (op == Operators::MINUS) rightN = Bldr->createNeg(right, "neg");
 
     return Bldr->createGEP(type, left, {rightN}, "ptroff");
 }

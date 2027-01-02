@@ -22,39 +22,30 @@ Value *InitList::codegen(CodegenVis &cdgvis) {
 Value *VarExpr::codegen(CodegenVis &cdgvis) {
     IRBuilder *Bldr = (cdgvis.builder).get();
     AllocaInst *alloca = cdgvis.lookup(Name);
+    if (isArrayType(infType)) return alloca;
 
-    if (!alloca) {
-        return nullptr;
-    }
-
+    if (!alloca) return nullptr;
     return Bldr->createLoad(alloca->getValType(), alloca, Name);
 }
 
 Value *VarExpr::emitPtr(CodegenVis &cdgvis) {
     AllocaInst *alloca = cdgvis.lookup(Name);
 
-    if (!alloca) {
-        return nullptr;
-    }
-
+    if (!alloca) return nullptr;
     return alloca;
 }
 
 Value *DerefExpr::codegen(CodegenVis &cdgvis) {
     IRBuilder *Bldr = (cdgvis.builder).get();
+    Value *ptr = emitPtr(cdgvis);
 
-    Value *ptr = expr->emitPtr(cdgvis);
-
-    if (isPointerType(expr->infType)) ptr = expr->codegen(cdgvis);
+    if (isArrayType(infType)) return ptr;
 
     TypeKind *type = expr->infType->to;
-
     return Bldr->createLoad(type, ptr, "deref");
 }
 
 Value *DerefExpr::emitPtr(CodegenVis &cdgvis) {
-    if (isArrayType(expr->infType)) return expr->emitPtr(cdgvis);
-
     return expr->codegen(cdgvis);
 }
 
@@ -104,23 +95,11 @@ Value *BinaryExpr::codegen(CodegenVis &cdgvis) {
 
     if (!left || !right) return nullptr;
 
-    if (isPointerType(LHS->infType))
+    if (isPointerType(LHS->infType) || isArrayType(LHS->infType)) {
         return cdgvis.handlePtrArith({left, right, Op, LHS->infType->to});
-
-    return cdgvis.handleBinOp({left, right, Op, infType});
-}
-
-Value *BinaryExpr::emitPtr(CodegenVis &cdgvis) {
-    IRBuilder *Bldr = (cdgvis.builder).get();
-
-    Value *left = LHS->emitPtr(cdgvis);
-    Value *right = RHS->codegen(cdgvis);
-
-    if (isArrayType(LHS->infType))
-        return Bldr->createGEP(LHS->infType, left, {ConstantInt::Create(getType("int"), 0), right},
-                               "arroff");
-
-    return nullptr;
+    } else {
+        return cdgvis.handleBinOp({left, right, Op, infType});
+    }    
 }
 
 Value *AssignExpr::codegen(CodegenVis &cdgvis) {
